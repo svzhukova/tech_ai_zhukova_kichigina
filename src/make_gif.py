@@ -22,6 +22,12 @@ def main():
     p.add_argument("--n-coins", type=int, default=5)
     p.add_argument("--n-traps", type=int, default=3)
     p.add_argument("--out", default="docs/cat.gif")
+    p.add_argument(
+    "--only-win",
+    action="store_true",
+    help="искать эпизод с победой (перебор seed'ов)"
+)
+    p.add_argument("--max-tries", type=int, default=500)
     args = p.parse_args()
 
     model = None
