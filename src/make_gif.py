@@ -18,6 +18,8 @@ def main():
     p.add_argument("--algo", choices=["dqn", "ppo"], default="ppo")
     p.add_argument("--random", action="store_true")
     p.add_argument("--seed", type=int, default=123)
+    p.add_argument("--only-win", action="store_true", help="искать эпизод с победой (перебор seed'ов)")
+    p.add_argument("--max-tries", type=int, default=500)
     p.add_argument("--size", type=int, default=6)
     p.add_argument("--n-coins", type=int, default=5)
     p.add_argument("--n-traps", type=int, default=3)
@@ -37,14 +39,26 @@ def main():
         model = (DQN if args.algo == "dqn" else PPO).load(args.model, device="cpu")
 
     env = CatCoinEnv(args.size, args.n_coins, args.n_traps)
-    obs, _ = env.reset(seed=args.seed)
-    frames = [env.render()]
-    done = False
-    while not done:
-        action = env.action_space.sample() if model is None else int(model.predict(obs, deterministic=True)[0])
-        obs, _, term, trunc, _ = env.step(action)
-        frames.append(env.render())
-        done = term or trunc
+
+    def play(seed):
+        obs, _ = env.reset(seed=seed)
+        frames = [env.render()]
+        done, term = False, False
+        while not done:
+            action = env.action_space.sample() if model is None else int(model.predict(obs, deterministic=True)[0])
+            obs, _, term, trunc, _ = env.step(action)
+            frames.append(env.render())
+            done = term or trunc
+        return frames, term and not env.coins
+
+    tries = args.max_tries if args.only_win else 1
+    for i in range(tries):
+        frames, won = play(args.seed + i)
+        if won or not args.only_win:
+            break
+    else:
+        print(f"Победного эпизода за {tries} попыток не нашлось (беру последний).")
+    print("seed эпизода:", args.seed + i, "| победа:", won)
     frames += [frames[-1]] * 3  # пауза на последнем кадре
     imageio.mimsave(args.out, frames, duration=0.35, loop=0)
     print("Сохранено:", args.out, f"({len(frames)} кадров)")

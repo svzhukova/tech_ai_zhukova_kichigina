@@ -1,0 +1,2 @@
+algo,n_seeds,final_reward_mean,final_reward_std_between_seeds,tail_std_within_run,threshold,seeds_reached_threshold,steps_to_threshold_mean,steps_to_threshold_std
+DQN,5,8.756872310245065,0.15856864594488282,0.41414994658059684,8.0,5,33762.76582914572,3506.172056287411
